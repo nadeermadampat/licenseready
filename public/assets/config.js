@@ -2,7 +2,7 @@
 window.LR_CONFIG = {
   brand: "LicenseReady",                 // Placeholder. Run a trademark check before buying the domain.
   examName: "Texas Life, Accident & Health",
-  contactEmail: "hello@example.com",     // Replace with your support address (also used for privacy requests).
+  contactEmail: "hello@ncloudlab.com",     // Replace with your support address (also used for privacy requests).
   // Stripe Payment Link for the refundable founding pre-order. Leave "" to hide the pre-order button.
   preorderUrl: "",
   preorderPrice: "$19.99",

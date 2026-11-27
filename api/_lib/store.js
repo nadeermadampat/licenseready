@@ -4,7 +4,7 @@
 
 import { appendFile, mkdir } from "node:fs/promises";
 
-const EVENT_NAMES = new Set(["page_view", "quiz_start", "quiz_complete", "signup", "preorder_click"]);
+const EVENT_NAMES = new Set(["page_view", "quiz_start", "quiz_complete", "signup", "preorder_click", "sample_answer"]);
 const EXAM_DATES = new Set(["<30d", "1-3m", "3m+", "unsure"]);
 
 let sqlPromise;

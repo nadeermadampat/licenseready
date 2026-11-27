@@ -10,7 +10,7 @@ process.chdir(dirname(fileURLToPath(import.meta.url))); // run from anywhere
 
 const PORT = Number(process.env.PORT) || 3000;
 const ROOT = join(process.cwd(), "public");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json", ".woff2": "font/woff2", ".txt": "text/plain; charset=utf-8" };
 
 function wrapRes(res) {
   res.status = (code) => { res.statusCode = code; return res; };
