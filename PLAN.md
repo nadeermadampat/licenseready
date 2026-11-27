@@ -22,7 +22,7 @@
 | `public/index.html` | Landing page, 25-question diagnostic, results page with topic breakdown, signup forms, pre-order card |
 | `public/assets/app.js` | Quiz logic, session ID, ad-campaign (UTM) capture, event tracking, signup |
 | `public/assets/config.js` | Brand, contact email, prices, launch window, pre-order link. **Edit before deploying** |
-| `public/assets/questions.js` | **Generated** by `content/scripts/build.mjs`; do not edit by hand |
+| `public/assets/questions.js` | **Generated** by `content/scripts/build.mjs` in the LicenseReady hub repo; do not edit by hand |
 | `public/privacy.html` | Privacy notice |
 | `api/event.js`, `api/waitlist.js`, `api/_lib/store.js` | Funnel events and waitlist storage → Neon (or `.data/` files locally) |
 | `vercel.json` | Serves `public/` as the site, enables clean URLs (no `.html`), sets security headers |
@@ -34,7 +34,7 @@
 | # | Task | Owner | Done when |
 |---|---|---|---|
 | W1 | Set `contactEmail` and `expectedLaunch` in `config.js` | You | Committed |
-| W2 | Delete local test data in `web/.data/` | You | Folder gone |
+| W2 | Delete local test data in `.data/` | You | Folder gone |
 | W3 | Deploy to Vercel; attach `licenseready.ncloudlab.com`; set `DATABASE_URL` | You (guide §2–4) | Live over HTTPS; a signup appears in Neon |
 | W4 | Smoke test on a real phone and on desktop | You | Checklist §6 passes |
 | W5 | Week 3: add the Stripe Payment Link to `config.js` **after upgrading to Pro** | You | Pre-order button visible |
@@ -43,7 +43,7 @@
 | # | Task | Owner | Done when |
 |---|---|---|---|
 | W6 | `/support` page: FAQ, contact, "restore purchases" help, refund info (Apple handles refunds for in-app purchases) | Claude | Live. Its URL is used in App Store Connect |
-| W7 | `/terms` page (see [legal/PLAN.md](../legal/PLAN.md)) | Claude, attorney review | Live |
+| W7 | `/terms` page (see `legal/PLAN.md` in the hub repo) | Claude, attorney review | Live |
 | W8 | Update `/privacy` to cover the iOS app (no tracking; crash reports; question reports) | Claude | Matches the App Privacy labels |
 | W9 | SEO guides, 7 pages: "How to get a Texas insurance license", plus one study guide per topic (6) | Claude drafts, reviewer checks facts | Each has a unique title/description and links to the diagnostic |
 | W10 | `robots.txt`, `sitemap.xml`, Open Graph image (link-preview picture), favicon set, `404.html` | Claude | Valid sitemap submitted to Google Search Console |
@@ -59,7 +59,7 @@
 | W16 | Optional: `/.well-known/apple-app-site-association` for universal links (website links that open the app) | Claude | Only if deep links are needed |
 
 ### Phase 2: Web practice app (only after gate G5)
-- Migrate `web/` to **Next.js (App Router, TypeScript)**:
+- Migrate this repo to **Next.js (App Router, TypeScript)**:
   - Marketing pages are pre-rendered (static generation).
   - The practice app lives at `/app`.
 - Better Auth (email magic link) and Neon for users and progress.
@@ -90,11 +90,11 @@
   - No third-party trackers.
   - First-party events only, tied to a random ID.
   - No personal data in URLs.
-- **Content:** every visible question comes from `content/`. The phrase "original practice questions" and the non-affiliation disclaimer stay on every page.
+- **Content:** every visible question comes from `content/` in the hub repo. The phrase "original practice questions" and the non-affiliation disclaimer stay on every page.
 
 ## 6. Acceptance checklist (run before each production deploy)
 - [ ] Diagnostic completes on iPhone Safari, Android Chrome and desktop. No horizontal scroll at 375px width.
 - [ ] Signup → a row appears in Neon `waitlist`. An invalid email is rejected. A duplicate email does not error.
 - [ ] `page_view`, `quiz_start`, `quiz_complete`, `signup` all appear in Neon `events`, with UTM tags when present.
 - [ ] `/privacy` (and later `/support`, `/terms`) load. The footer disclaimer is present.
-- [ ] `node content/scripts/build.mjs` was run, and the generated `questions.js` is committed.
+- [ ] `node content/scripts/build.mjs` was run in the hub repo, and the regenerated `questions.js` is committed here.
