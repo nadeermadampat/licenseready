@@ -44,7 +44,7 @@
 |---|---|---|---|
 | W6 | `/support` page: FAQ, contact, "restore purchases" help, refund info (Apple handles refunds for in-app purchases) | Claude | Live. Its URL is used in App Store Connect |
 | W7 | `/terms` page (see `legal/PLAN.md` in the hub repo) | Claude, attorney review | Live |
-| W8 | Update `/privacy` to cover the iOS app (no tracking; crash reports; question reports) | Claude | Matches the App Privacy labels |
+| W8 | Update `/privacy` to cover the iOS app (no tracking; crash reports; question reports; feature ideas via `/api/feedback`) | Claude | Matches the App Privacy labels |
 | W9 | SEO guides, 7 pages: "How to get a Texas insurance license", plus one study guide per topic (6) | Claude drafts, reviewer checks facts | Each has a unique title/description and links to the diagnostic |
 | W10 | `robots.txt`, `sitemap.xml`, Open Graph image (link-preview picture), favicon set, `404.html` | Claude | Valid sitemap submitted to Google Search Console |
 | W11 | Google Search Console + Bing Webmaster verification (DNS TXT record) | You | Verified |

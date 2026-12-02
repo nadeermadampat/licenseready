@@ -89,6 +89,57 @@ export async function saveSignup(s) {
               interview_ok = waitlist.interview_ok OR EXCLUDED.interview_ok`;
 }
 
+// --- App feedback ("What would help you pass?", iOS app) -------------------------------
+// Table: db/migrations/003_feedback.sql (run by hand; not auto-created).
+
+export const FEEDBACK_WANTS = new Set(["more_questions", "explanations", "audio", "flashcards", "study_plan", "other_license"]);
+const FEEDBACK_SOURCES = new Set(["home", "settings"]);
+const PLATFORMS = new Set(["ios", "web"]);
+export const FEEDBACK_DAILY_LIMIT = 5;
+
+/** Removes links and email addresses so free text can't carry contact details or spam. */
+export function scrubNote(text) {
+  return text
+    .replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[link]")
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]{2,}/g, "[email]");
+}
+
+export function cleanFeedback(body) {
+  const install_id = str(body?.install_id, 64);
+  if (!install_id || !Array.isArray(body.wants)) return null;
+  const wants = [...new Set(body.wants.filter((w) => typeof w === "string" && FEEDBACK_WANTS.has(w)))];
+  const raw = str(body.note, 500);
+  const note = raw ? scrubNote(raw) : null;
+  if (wants.length === 0 && !note) return null;
+  const source = str(body.source, 20);
+  const platform = str(body.platform, 10);
+  return {
+    install_id,
+    wants,
+    note,
+    source: source && FEEDBACK_SOURCES.has(source) ? source : null,
+    pack_id: str(body.pack_id, 40),
+    pack_version: str(body.pack_version, 20),
+    app_version: str(body.app_version, 20),
+    platform: platform && PLATFORMS.has(platform) ? platform : null
+  };
+}
+
+/** Saves feedback. Returns false (nothing saved) once an install hits the daily limit. */
+export async function saveFeedback(f) {
+  const sql = await getSql();
+  if (!sql) {
+    await appendLocal("feedback", f);
+    return true;
+  }
+  const [{ n }] = await sql`SELECT count(*)::int AS n FROM feedback
+                            WHERE install_id = ${f.install_id} AND created_at > now() - interval '1 day'`;
+  if (n >= FEEDBACK_DAILY_LIMIT) return false;
+  await sql`INSERT INTO feedback (install_id, wants, note, source, pack_id, pack_version, app_version, platform)
+            VALUES (${f.install_id}, ${f.wants}, ${f.note}, ${f.source}, ${f.pack_id}, ${f.pack_version}, ${f.app_version}, ${f.platform})`;
+  return true;
+}
+
 export function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return null; } }
