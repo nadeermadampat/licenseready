@@ -140,6 +140,59 @@ export async function saveFeedback(f) {
   return true;
 }
 
+// --- Question reports ("Report a problem", iOS app) ------------------------------------
+// Table: db/migrations/002_reports.sql (run by hand; not auto-created). Until it exists,
+// inserts fail with 500 and reports stay queued on devices.
+
+export const REPORT_REASONS = new Set(["wrong_answer", "unclear", "typo", "outdated", "other"]);
+export const REPORT_DAILY_LIMIT = 20;
+const ID = /^[A-Za-z0-9_-]+$/;
+
+export function cleanReport(body) {
+  const install_id = str(body?.install_id, 64);
+  const pack_id = str(body?.pack_id, 40);
+  const question_id = str(body?.question_id, 40);
+  const reason = str(body?.reason, 20);
+  if (!install_id || !pack_id || !question_id || !reason) return null;
+  if (!ID.test(pack_id) || !ID.test(question_id) || !REPORT_REASONS.has(reason)) return null;
+  const raw = str(body.note, 500);
+  const platform = str(body.platform, 10);
+  return {
+    install_id,
+    pack_id,
+    pack_version: str(body.pack_version, 20),
+    question_id,
+    reason,
+    note: raw ? scrubNote(raw) : null,
+    app_version: str(body.app_version, 20),
+    platform: platform && PLATFORMS.has(platform) ? platform : null
+  };
+}
+
+/**
+ * Saves a report. Returns false (nothing saved) once an install hits the daily limit.
+ * A repeat of the same install + question + reason within a day is accepted but not stored
+ * again, so outbox retries and double taps don't inflate the reviewer queue.
+ */
+export async function saveReport(r) {
+  const sql = await getSql();
+  if (!sql) {
+    await appendLocal("reports", r);
+    return true;
+  }
+  const [{ n, dup }] = await sql`SELECT count(*)::int AS n,
+      count(*) FILTER (WHERE question_id = ${r.question_id} AND reason = ${r.reason})::int AS dup
+    FROM question_reports
+    WHERE install_id = ${r.install_id} AND created_at > now() - interval '1 day'`;
+  if (dup > 0) return true;
+  if (n >= REPORT_DAILY_LIMIT) return false;
+  await sql`INSERT INTO question_reports
+              (install_id, pack_id, pack_version, question_id, reason, note, app_version, platform)
+            VALUES (${r.install_id}, ${r.pack_id}, ${r.pack_version}, ${r.question_id}, ${r.reason},
+                    ${r.note}, ${r.app_version}, ${r.platform})`;
+  return true;
+}
+
 export function readBody(req) {
   if (req.body && typeof req.body === "object") return req.body;
   if (typeof req.body === "string") { try { return JSON.parse(req.body); } catch { return null; } }

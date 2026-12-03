@@ -41,7 +41,7 @@
   function fill(sel, text) { $$(sel).forEach(function (el) { el.textContent = text; }); }
   if (CFG.brand) { fill("[data-brand]", CFG.brand); document.title = document.title.replace("LicenseReady", CFG.brand); }
   if (CFG.regularPrice) fill("[data-regular-price]", CFG.regularPrice);
-  if (CFG.preorderPrice) fill("[data-preorder-price]", CFG.preorderPrice);
+  if (CFG.launchPrice) fill("[data-launch-price]", CFG.launchPrice);
   if (CFG.expectedLaunch) fill("[data-launch]", CFG.expectedLaunch);
   if (CFG.contactEmail) $$("[data-contact]").forEach(function (a) { a.href = "mailto:" + CFG.contactEmail; });
   var PASS = CFG.passMark || 70;
@@ -291,17 +291,6 @@
     });
     $("#r-missed-count").textContent = missed.children.length;
     $(".review").hidden = !missed.children.length;
-
-    // Pre-order (only when a payment link is configured)
-    var card = $("#preorder-card");
-    if (CFG.preorderUrl) {
-      card.hidden = false;
-      var link = $("#preorder-link");
-      link.href = CFG.preorderUrl;
-      link.onclick = function () { track("preorder_click", { score: pct }); };
-    } else {
-      card.hidden = true;
-    }
 
     show("view-results");
     $("#r-headline").focus({ preventScroll: true });
